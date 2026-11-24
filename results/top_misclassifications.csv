@@ -1,0 +1,29 @@
+Actual,Predicted,Count,Model
+Generic,Normal,9438,Dummy Classifier
+Exploits,Normal,5545,Dummy Classifier
+Fuzzers,Normal,3000,Dummy Classifier
+DoS,Normal,2061,Dummy Classifier
+Reconnaissance,Normal,1766,Dummy Classifier
+Analysis,Normal,351,Dummy Classifier
+Backdoor,Normal,283,Dummy Classifier
+Shellcode,Normal,199,Dummy Classifier
+Normal,Fuzzers,5886,Random Forest
+DoS,Backdoor,1027,Random Forest
+Normal,Analysis,986,Random Forest
+Exploits,Backdoor,982,Random Forest
+Exploits,DoS,377,Random Forest
+DoS,Exploits,334,Random Forest
+Fuzzers,Backdoor,303,Random Forest
+Generic,Exploits,258,Random Forest
+Fuzzers,DoS,250,Random Forest
+Normal,Exploits,220,Random Forest
+Normal,Fuzzers,5928,MLP
+Exploits,DoS,1510,MLP
+Normal,Analysis,974,MLP
+Fuzzers,DoS,628,MLP
+DoS,Exploits,463,MLP
+Normal,Reconnaissance,369,MLP
+Analysis,DoS,314,MLP
+Generic,Exploits,276,MLP
+Backdoor,DoS,246,MLP
+Exploits,Reconnaissance,231,MLP
