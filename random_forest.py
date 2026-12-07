@@ -29,19 +29,20 @@ X_val = data["X_val"]
 y_train = data["y_train"]
 y_val = data["y_val"]
 
-X_tune, _, y_tune, _ = train_test_split(
-    X_train,
-    y_train,
-    train_size=0.35,
-    stratify=y_train,
-    random_state=42
-)
+X_tune = X_train
+y_tune = y_train
 
 configurations = [
-    {"n_estimators": 50, "max_depth": 10},
-    {"n_estimators": 50, "max_depth": 20},
-    {"n_estimators": 100, "max_depth": 10},
-    {"n_estimators": 100, "max_depth": 20}
+    {"n_estimators": 100, "max_depth": 20, "min_samples_leaf": 1, "class_weight": "balanced_subsample"},
+    {"n_estimators": 100, "max_depth": 20, "min_samples_leaf": 1, "class_weight": None},
+    {"n_estimators": 200, "max_depth": 30, "min_samples_leaf": 1, "class_weight": None},
+    {"n_estimators": 200, "max_depth": 30, "min_samples_leaf": 1, "class_weight": "balanced"},
+    {"n_estimators": 200, "max_depth": None, "min_samples_leaf": 1, "class_weight": None},
+    {"n_estimators": 200, "max_depth": None, "min_samples_leaf": 1, "class_weight": "balanced_subsample"},
+    {"n_estimators": 300, "max_depth": 40, "min_samples_leaf": 2, "class_weight": None},
+    {"n_estimators": 300, "max_depth": 40, "min_samples_leaf": 2, "class_weight": "balanced"},
+    {"n_estimators": 200, "max_depth": None, "min_samples_leaf": 5, "class_weight": None},
+    {"n_estimators": 200, "max_depth": None, "min_samples_leaf": 5, "class_weight": "balanced"}
 ]
 
 results = []
@@ -54,8 +55,7 @@ for config in configurations:
     model = RandomForestClassifier(
         **config,
         random_state=42,
-        n_jobs=-1,
-        class_weight="balanced_subsample"
+        n_jobs=-1
     )
 
     start = time.perf_counter()
@@ -73,6 +73,10 @@ for config in configurations:
 
     results.append({
         **config,
+        "config_index": len(results),
+        "accuracy": accuracy_score(y_val, predictions),
+        "macro_precision": precision_score(y_val, predictions, average="macro", zero_division=0),
+        "macro_recall": recall_score(y_val, predictions, average="macro", zero_division=0),
         "macro_f1": score,
         "training_time": train_time
     })
@@ -94,12 +98,12 @@ best = results_df.sort_values(
 print("\nBest hyperparameters:")
 print(best)
 
+best_config = configurations[int(best["config_index"])]
+
 model = RandomForestClassifier(
-    n_estimators=int(best["n_estimators"]),
-    max_depth=int(best["max_depth"]),
+    **best_config,
     random_state=42,
-    n_jobs=-1,
-    class_weight="balanced_subsample"
+    n_jobs=-1
 )
 
 print("\nTraining final Random Forest...")
