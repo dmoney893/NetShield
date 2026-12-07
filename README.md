@@ -11,9 +11,15 @@
 
 ### 2. Open the Project
 
-Open the `Network-Intrusion-ML` folder in VS Code.
+1. Download the submitted project ZIP file.
+2. Right-click the ZIP file and select **Extract All**.
+3. Open Visual Studio Code.
+4. Select **File > Open Folder**.
+5. Select the extracted project folder containing the Python scripts and `requirements.txt`.
+6. Open a terminal using **Terminal > New Terminal**.
+7. Continue to Step 3 to create the virtual environment.
 
-Open a terminal using **Terminal > New Terminal**.
+The `results/` folder contains previously generated evaluation metrics, graphs, confusion matrices, and model comparisons. These files can be reviewed without installing dependencies or retraining the models.
 
 ### 3. Create a Virtual Environment
 
