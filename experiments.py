@@ -182,7 +182,9 @@ def mlp_longer(max_epochs=100, patience=10):
 # ----------------------------------------------------------------------------
 # Experiment list
 # ----------------------------------------------------------------------------
-def experiments(skip_mlp):
+def experiments(skip_mlp, only_mlp=False):
+    if only_mlp:
+        return {"MLP up to 100 epochs + LR schedule": mlp_longer()}
     exps = {
         # what the project currently uses (tuned best: 100 trees, depth 20, balanced_subsample)
         "RF original (depth 20, balanced)": random_forest(100, 20, "balanced_subsample"),
@@ -208,10 +210,12 @@ def experiments(skip_mlp):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--skip-mlp", action="store_true")
+    parser.add_argument("--only-mlp", action="store_true",
+                        help="run just the MLP (avoids a LightGBM/PyTorch thread clash on macOS)")
     args = parser.parse_args()
 
     val_rows, models = [], {}
-    for name, build in experiments(args.skip_mlp).items():
+    for name, build in experiments(args.skip_mlp, args.only_mlp).items():
         print(f"\n>>> {name}")
         start = time.perf_counter()
         model = build()
@@ -222,7 +226,8 @@ def main():
         print("    " + "  ".join(f"{k}: {v:.4f}" for k, v in row.items() if k != "Model"))
 
     val_df = pd.DataFrame(val_rows)
-    val_df.to_csv("results/experiments_validation.csv", index=False)
+    suffix = "_mlp" if args.only_mlp else ""
+    val_df.to_csv(f"results/experiments_validation{suffix}.csv", index=False)
     print("\n=== VALIDATION RESULTS (used for choosing) ===")
     print(val_df.round(4).to_string(index=False))
 
@@ -230,8 +235,9 @@ def main():
     winners = {
         val_df.sort_values("Macro F1", ascending=False).iloc[0]["Model"],
         val_df.sort_values("Accuracy", ascending=False).iloc[0]["Model"],
-        "RF original (depth 20, balanced)",  # reference point
     }
+    if "RF original (depth 20, balanced)" in models:
+        winners.add("RF original (depth 20, balanced)")  # reference point
     test_rows = []
     for name in winners:
         preds = models[name].predict(X_test)
@@ -240,7 +246,7 @@ def main():
         print(classification_report(y_test, preds, target_names=CLASSES, digits=3, zero_division=0))
 
     test_df = pd.DataFrame(test_rows)
-    test_df.to_csv("results/experiments_test.csv", index=False)
+    test_df.to_csv(f"results/experiments_test{suffix}.csv", index=False)
     print("\n=== TEST RESULTS (winners only) ===")
     print(test_df.round(4).to_string(index=False))
 
