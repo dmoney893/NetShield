@@ -86,14 +86,28 @@ for name, paths in models.items():
 
     binary_recall = tp / (tp + fn) if tp + fn else 0
     binary_precision = tp / (tp + fp) if tp + fp else 0
+    binary_accuracy = (tp + tn) / total if total else 0
+
+    binary_f1 = (
+        2 * binary_precision * binary_recall /
+        (binary_precision + binary_recall)
+        if binary_precision + binary_recall else 0
+    )
+
+    false_positive_rate = fp / (fp + tn) if fp + tn else 0
+    false_negative_rate = fn / (fn + tp) if fn + tp else 0
 
     print("\nBinary attack detection:")
     print(f"True positives: {tp:,}")
     print(f"False negatives: {fn:,}")
     print(f"False positives: {fp:,}")
     print(f"True negatives: {tn:,}")
-    print(f"Attack detection recall: {binary_recall:.4f}")
+    print(f"Attack detection accuracy: {binary_accuracy:.4f}")
     print(f"Attack detection precision: {binary_precision:.4f}")
+    print(f"Attack detection recall: {binary_recall:.4f}")
+    print(f"Attack detection F1: {binary_f1:.4f}")
+    print(f"False positive rate: {false_positive_rate:.4f}")
+    print(f"False negative rate: {false_negative_rate:.4f}")
 
     summary.append({
         "Model": name,
@@ -107,8 +121,12 @@ for name, paths in models.items():
         "False Negatives": fn,
         "False Positives": fp,
         "True Negatives": tn,
+        "Attack Detection Accuracy": binary_accuracy,
+        "Attack Detection Precision": binary_precision,
         "Attack Detection Recall": binary_recall,
-        "Attack Detection Precision": binary_precision
+        "Attack Detection F1": binary_f1,
+        "False Positive Rate": false_positive_rate,
+        "False Negative Rate": false_negative_rate
     })
 
 summary_df = pd.DataFrame(summary)
@@ -169,6 +187,57 @@ plt.savefig(
     dpi=150
 )
 
+plt.close()
+
+plt.figure(figsize=(9, 5))
+
+plt.bar(
+    summary_df["Model"],
+    summary_df["Attack Detection Accuracy"] * 100
+)
+
+plt.ylabel("Accuracy (%)")
+plt.ylim(0, 100)
+plt.title("Binary Attack Detection Accuracy")
+plt.tight_layout()
+plt.savefig(
+    "results/binary_accuracy_comparison.png",
+    dpi=150
+)
+plt.close()
+
+plt.figure(figsize=(9, 5))
+
+plt.bar(
+    summary_df["Model"],
+    summary_df["False Positive Rate"] * 100
+)
+
+plt.ylabel("False Positive Rate (%)")
+plt.ylim(0, 100)
+plt.title("False Positive Rate Comparison")
+plt.tight_layout()
+plt.savefig(
+    "results/false_positive_rate_comparison.png",
+    dpi=150
+)
+plt.close()
+
+plt.figure(figsize=(9, 5))
+
+plt.bar(
+    summary_df["Model"],
+    summary_df["Attack Detection F1"] * 100
+)
+
+plt.ylabel("F1 Score (%)")
+plt.ylim(0, 100)
+plt.title("Binary Attack Detection F1 Comparison")
+plt.tight_layout()
+plt.savefig(
+    "results/binary_f1_comparison.png",
+    dpi=150
+)
 plt.close()
 
 print("\nError analysis completed successfully!")

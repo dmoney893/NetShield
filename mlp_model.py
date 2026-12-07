@@ -69,12 +69,18 @@ class MLP(nn.Module):
     def __init__(self, input_size, num_classes):
         super().__init__()
         self.network = nn.Sequential(
-            nn.Linear(input_size, 128),
-            nn.ReLU(),
-            nn.Dropout(0.3),
-            nn.Linear(128, 64),
+            nn.Linear(input_size, 256),
+            nn.BatchNorm1d(256),
             nn.ReLU(),
             nn.Dropout(0.2),
+            nn.Linear(256, 128),
+            nn.BatchNorm1d(128),
+            nn.ReLU(),
+            nn.Dropout(0.15),
+            nn.Linear(128, 64),
+            nn.BatchNorm1d(64),
+            nn.ReLU(),
+            nn.Dropout(0.1),
             nn.Linear(64, num_classes)
         )
 
@@ -86,7 +92,7 @@ model = MLP(input_size, num_classes).to(device)
 counts = np.bincount(y_train)
 weights = np.sqrt(
     len(y_train) / (num_classes * counts)
-)
+)** 0.25
 
 weights = torch.tensor(
     weights,
@@ -102,16 +108,24 @@ optimizer = torch.optim.Adam(
     weight_decay=0.0001
 )
 
+scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+    optimizer,
+    mode="max",
+    factor=0.5,
+    patience=3,
+    min_lr=0.00001
+)
+
 history = []
 best_f1 = -1
-patience = 5
+patience = 10
 wait = 0
 
 print("\nTraining MLP...")
 
 training_start = time.perf_counter()
 
-for epoch in range(1, 21):
+for epoch in range(1, 101):
     model.train()
     total_loss = 0
 
@@ -149,6 +163,8 @@ for epoch in range(1, 21):
         average="macro",
         zero_division=0
     )
+
+    scheduler.step(val_f1)
 
     history.append({
         "epoch": epoch,
